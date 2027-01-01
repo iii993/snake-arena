@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050912" />
+  <meta name="description" content="霓虹贪吃蛇联机大作战：零安装 P2P 直连，五端同房，AI 补位，无限时长与无限地图。" />
+  <title>霓虹贪吃蛇 · 五端联机大作战</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas" class="hidden" aria-hidden="true"></canvas>
+
+  <!-- 游戏中 HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="chip chip-room"><span class="chip-k">房间</span><b id="hud-room">——</b></div>
+        <div class="chip" id="hud-mode">无限时长</div>
+        <div class="chip" id="hud-ping">本机</div>
+        <div class="chip chip-net" id="hud-net">↑0 B/s ↓0 B/s</div>
+      </div>
+      <div class="hud-center">
+        <div id="hud-timer">∞</div>
+        <div id="hud-subtimer">无限模式</div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-hud-menu" class="icon-btn" aria-label="菜单" title="菜单">☰</button>
+      </div>
+    </div>
+    <div class="hud-side">
+      <div class="panel leaderboard-panel">
+        <div class="panel-title">排行榜</div>
+        <ol id="leaderboard" class="leaderboard"></ol>
+      </div>
+      <canvas id="minimap" class="minimap" width="116" height="116" aria-label="小地图"></canvas>
+    </div>
+    <div class="hud-bottom">
+      <div id="stat-box" class="panel stat-box">
+        <div class="stat"><span>分数</span><b id="stat-score">0</b></div>
+        <div class="stat"><span>长度</span><b id="stat-mass">0</b></div>
+        <div class="stat"><span>击杀</span><b id="stat-kills">0</b></div>
+      </div>
+      <div class="hud-hint" id="hud-hint"></div>
+    </div>
+    <button id="btn-boost" class="boost-btn" aria-label="按住加速">
+      <span class="boost-main">加速</span>
+      <span class="boost-sub" id="boost-sub">左键 / 空格</span>
+    </button>
+    <div id="kill-feed" class="kill-feed"></div>
+    <div id="death-overlay" class="death-overlay hidden">
+      <div class="death-card">
+        <div class="death-skull">☠</div>
+        <div class="death-title" id="death-title">你被吞噬了</div>
+        <div class="death-sub" id="death-sub"></div>
+        <div class="death-timer" id="death-timer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首页 -->
+  <section id="screen-home" class="screen">
+    <div class="home-card">
+      <div class="brand-line"><span class="brand-dot"></span> SNAKE ARENA · 五端联机</div>
+      <h1 class="logo-title">霓虹<em>贪吃蛇</em></h1>
+      <div class="logo-sub">联 机 大 作 战</div>
+      <p class="tagline">零安装 · P2P 直连 · Windows / Linux / Android / iOS / macOS 同房竞技</p>
+      <label class="field-label" for="inp-name">你的昵称</label>
+      <input id="inp-name" class="text-input" maxlength="12" placeholder="输入昵称（最长 12 字）" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="home-actions">
+        <button id="btn-go-create" class="btn btn-primary btn-lg">创建房间</button>
+        <button id="btn-go-join" class="btn btn-lg">加入房间</button>
+      </div>
+      <div class="home-secondary">
+        <button id="btn-solo" class="btn btn-ghost">不联机，单机试玩 →</button>
+        <button id="btn-go-shop" class="btn btn-ghost">🎨 服装工坊</button>
+      </div>
+      <div id="home-platform" class="platform-badge"></div>
+      <div class="home-features">
+        <div class="feature"><b>∞ 无限时长</b><span>也可以自定义每局分钟数</span></div>
+        <div class="feature"><b>AI 补位</b><span>会躲避、吃食、抢食和猎杀的 AI</span></div>
+        <div class="feature"><b>地图可调</b><span>有限边界或无限大世界</span></div>
+        <div class="feature"><b>超省流量</b><span>二进制增量同步 + 本地预测</span></div>
+      </div>
+      <details class="help-details">
+        <summary>玩法与操作说明</summary>
+        <div class="help-body">
+          <p><b>桌面</b>：移动鼠标决定方向，按住左键 / 空格 / Shift 加速，也可以用 WASD 或方向键转向。</p>
+          <p><b>手机 / 平板</b>：按住屏幕任意位置，蛇朝触点方向转向；按住右下角「加速」按钮加速。</p>
+          <p><b>规则</b>：吃发光食物变长加分；头撞到别的蛇身体会死亡，头对头相撞质量大的一方胜（相同则同归于尽），撞到有限地图边界也会死亡；死亡 2.2 秒后自动重生（分数和击杀保留）。</p>
+          <p><b>加速</b>：按住加速时速度 ×1.7，每秒消耗 6 质量（初始 12、最低 6，低于 6 不能再加速），并且每 0.4 秒在身后掉落一份小食物；松开即停。桌面可按住左键 / 空格 / Shift 或右下角「加速」按钮，触屏按住右下角按钮。</p>
+          <p><b>服装工坊</b>：首页点「🎨 服装工坊」，可选主色、副色、花纹（纯色 / 条纹 / 波点 / 渐变 / 鳞光）和头饰（皇冠 / 墨镜 / 蝴蝶结 / 棒球帽 / 光环 / 触角 / 耳机），保存后在你创建或加入房间时全员可见。</p>
+          <p><b>模式</b>：无限时长不会自动结束（房主可在菜单里结束本局）；限时模式到点自动结算。地图可选无限大或自定义边长的方形地图。</p>
+          <p><b>房间</b>：真人玩家不设上限；目标人数只决定 AI 补位数量（人会补齐，人多了自动减少 AI）。对局进行中也能用房间码中途加入。</p>
+          <p><b>联机</b>：优先 P2P 直连；约 12 秒内连不上会自动改用公共 MQTT 中继。房主请保持页面在前台（切后台会自动暂停对局）。</p>
+        </div>
+      </details>
+      <div id="home-warning" class="warn-banner hidden"></div>
+      <div class="home-note">联机优先走 WebRTC 点对点直连（公共信令 Nostr / Tracker / MQTT 三线并行）；约 12 秒内直连不上会自动改用公共 MQTT 中继（此时游戏数据会经过公共 broker）。开启房间后请保持页面在前台，避免系统休眠。</div>
+    </div>
+  </section>
+
+  <!-- 创建 / 单机设置 -->
+  <section id="screen-create" class="screen hidden">
+    <div class="card">
+      <button class="btn-link back-btn" id="btn-create-back" type="button">← 返回</button>
+      <h2 id="create-title">创建房间</h2>
+      <p class="sub" id="create-sub">设置本局规则。创建后会生成 6 位房间码，分享给好友即可加入。</p>
+      <div class="form-row">
+        <label class="form-label" for="sel-duration">一局时长</label>
+        <select id="sel-duration" class="select-input">
+          <option value="0" selected>无限时长（不自动结束）</option>
+          <option value="60">1 分钟</option>
+          <option value="180">3 分钟</option>
+          <option value="300">5 分钟</option>
+          <option value="600">10 分钟</option>
+          <option value="custom">自定义…</option>
+        </select>
+        <div id="row-custom-duration" class="custom-row hidden">
+          <input id="inp-custom-duration" class="text-input" type="number" inputmode="numeric" min="10" max="14400" step="10" value="120" placeholder="秒" />
+          <span class="unit">秒（10 – 14400）</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="sel-map">地图边界</label>
+        <select id="sel-map" class="select-input">
+          <option value="infinite" selected>无限大（无边界）</option>
+          <option value="1200">小型（1200 × 1200）</option>
+          <option value="2400">中型（2400 × 2400）</option>
+          <option value="4800">大型（4800 × 4800）</option>
+          <option value="custom">自定义…</option>
+        </select>
+        <div id="row-custom-map" class="custom-row hidden">
+          <input id="inp-custom-map" class="text-input" type="number" inputmode="numeric" min="400" max="40000" step="100" value="3000" placeholder="边长" />
+          <span class="unit">边长（400 – 40000）</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="inp-target">目标人数（含 AI）</label>
+        <div class="stepper">
+          <button type="button" class="stepper-btn" id="btn-target-minus" aria-label="减少">−</button>
+          <input id="inp-target" class="text-input stepper-input" type="number" inputmode="numeric" min="1" max="50" value="6" />
+          <button type="button" class="stepper-btn" id="btn-target-plus" aria-label="增加">+</button>
+        </div>
+        <p class="field-help">真人玩家不设上限；真人数不足目标时由 AI 自动补齐，超过目标时自动减少 AI。</p>
+      </div>
+      <div class="form-row" id="row-conn">
+        <label class="form-label" for="sel-conn">联机方式</label>
+        <select id="sel-conn" class="select-input">
+          <option value="auto" selected>自动（P2P 直连优先，连不上自动切公共中继）</option>
+          <option value="relay">仅公共中继（兼容优先，延迟略高）</option>
+        </select>
+        <p class="field-help">直连省流量、延迟低；自动模式下若约 12 秒内没能建立直连，会改用公共 MQTT 中继兜底。两种模式都不需要安装任何程序。</p>
+      </div>
+      <div class="summary" id="create-summary"></div>
+      <button id="btn-create-confirm" class="btn btn-primary btn-lg btn-block" type="button">创建房间</button>
+    </div>
+  </section>
+
+  <!-- 服装工坊 -->
+  <section id="screen-shop" class="screen hidden">
+    <div class="card shop-card">
+      <button class="btn-link back-btn" id="btn-shop-back" type="button">← 返回</button>
+      <h2>🎨 服装工坊</h2>
+      <p class="sub">给你的蛇换一身装扮：主色、副色、花纹和头饰自由搭配。保存后在你创建/加入房间时生效，房间里的所有人都会看到你的造型。</p>
+      <div class="shop-layout">
+        <div class="shop-preview-wrap">
+          <canvas id="shop-preview" width="360" height="260" aria-label="服装实时预览"></canvas>
+          <div class="shop-preview-name" id="shop-preview-name">实时预览</div>
+        </div>
+        <div class="shop-controls">
+          <div class="shop-group">
+            <div class="shop-label">主色</div>
+            <div id="shop-colors" class="swatch-grid"></div>
+          </div>
+          <div class="shop-group">
+            <div class="shop-label">副色（花纹与配饰用色）</div>
+            <div id="shop-colors2" class="swatch-grid"></div>
+          </div>
+          <div class="shop-group">
+            <div class="shop-label">花纹</div>
+            <div id="shop-patterns" class="option-row"></div>
+          </div>
+          <div class="shop-group">
+            <div class="shop-label">头饰</div>
+            <div id="shop-accessories" class="option-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="shop-actions">
+        <button id="btn-shop-random" class="btn" type="button">🎲 随机搭配</button>
+        <button id="btn-shop-save" class="btn btn-primary btn-lg" type="button">保存并使用</button>
+      </div>
+      <div class="home-note">当前已保存：<span id="shop-current"></span></div>
+    </div>
+  </section>
+
+  <!-- 加入房间 -->
+  <section id="screen-join" class="screen hidden">
+    <div class="card">
+      <button class="btn-link back-btn" id="btn-join-back" type="button">← 返回</button>
+      <h2>加入房间</h2>
+      <p class="sub">输入房主分享的 6 位房间码；通过邀请链接进入时也可在这里改昵称。</p>
+      <label class="field-label" for="inp-name-join">昵称</label>
+      <input id="inp-name-join" class="text-input join-name-input" maxlength="12" placeholder="输入昵称（最长 12 字）" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <label class="field-label" for="inp-code">房间码</label>
+      <input id="inp-code" class="text-input code-input" maxlength="6" placeholder="ABC123" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+      <label class="field-label" for="sel-conn-join">联机方式</label>
+      <select id="sel-conn-join" class="select-input join-conn-select">
+        <option value="auto" selected>自动（P2P 直连优先，连不上自动切公共中继）</option>
+        <option value="relay">仅公共中继（兼容优先，延迟略高）</option>
+      </select>
+      <button id="btn-join-confirm" class="btn btn-primary btn-lg btn-block" type="button">连接房主</button>
+      <div id="join-status" class="join-status"></div>
+      <div class="home-note">所有端会同时尝试三种公共信令，任意一条连通即可建立 P2P 直连。</div>
+    </div>
+  </section>
+
+  <!-- 大厅 -->
+  <section id="screen-lobby" class="screen hidden">
+    <div class="card lobby-card">
+      <div class="lobby-head">
+        <div>
+          <div class="brand-line small"><span class="brand-dot"></span> <span id="lobby-kicker">房间已创建</span></div>
+          <h2 id="lobby-title">等待玩家加入</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-leave-lobby" type="button">离开</button>
+      </div>
+      <div class="room-code-box">
+        <div class="room-code-label">房间码</div>
+        <div class="room-code" id="lobby-code">------</div>
+        <button class="btn btn-sm" id="btn-copy-code" type="button">复制房间码</button>
+      </div>
+      <div class="invite-row">
+        <input id="lobby-link" class="text-input invite-input" readonly aria-label="邀请链接" />
+        <button class="btn btn-sm" id="btn-copy-link" type="button">复制邀请链接</button>
+      </div>
+      <div class="lobby-settings" id="lobby-settings"></div>
+      <div class="lobby-section-title">房间成员 <span id="lobby-count"></span></div>
+      <div id="lobby-players" class="players-grid"></div>
+      <div class="lobby-status" id="lobby-status">正在建立公共信令连接…</div>
+      <div class="lobby-actions">
+        <button id="btn-start" class="btn btn-primary btn-lg hidden" type="button">开始游戏</button>
+        <div id="lobby-wait" class="lobby-wait hidden">等待房主开始游戏…</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-card" id="overlay-card"></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
