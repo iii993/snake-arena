@@ -379,7 +379,9 @@ body.is-touch .landscape-btn { display: flex; }
 body.is-touch .hud-bottom { top: calc(46px + env(safe-area-inset-top)); bottom: auto; left: calc(10px + env(safe-area-inset-left)); max-width: 62vw; }
 body.is-touch .hud-hint { display: none; }
 body.is-touch .kill-feed { top: calc(104px + env(safe-area-inset-top)); }
-.joystick { display: none; position: absolute; left: calc(20px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 128px; height: 128px; pointer-events: auto; touch-action: none; z-index: 5; }
+.joystick-zone { display: none; position: absolute; left: 0; bottom: 0; width: 55%; height: 58%; pointer-events: auto; touch-action: none; z-index: 4; -webkit-tap-highlight-color: transparent; }
+body.is-touch .joystick-zone { display: block; }
+.joystick { display: none; position: absolute; left: calc(26px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 128px; height: 128px; pointer-events: none; touch-action: none; z-index: 5; }
 body.is-touch .joystick { display: block; }
 .joystick-base { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(20, 36, 68, 0.55), rgba(6, 12, 26, 0.68)); border: 1.5px solid rgba(140, 170, 255, 0.28); box-shadow: inset 0 0 22px rgba(60, 120, 220, 0.16), 0 8px 24px -10px rgba(0, 0, 0, 0.6); }
 .joystick-base::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed rgba(140, 170, 255, 0.18); }
@@ -406,4 +408,37 @@ body.is-touch .joystick { display: block; }
   body.is-touch .kill-feed { top: calc(92px + env(safe-area-inset-top)); }
   .joystick { width: 104px; height: 104px; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); }
   .joystick-knob { width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; }
+}
+@media (max-width: 700px) {
+  .joystick-zone { width: 56%; height: 58%; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .joystick-zone { width: 52%; height: 82%; }
+}
+
+/* ───── 自定义皮肤编辑器 ───── */
+.custom-panel { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(140, 170, 255, 0.16); }
+.custom-panel-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.custom-tabs { display: flex; gap: 8px; }
+.custom-svg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.custom-file-btn { position: relative; overflow: hidden; cursor: pointer; }
+.custom-file-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.custom-editor { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.custom-canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 14px; border: 1px solid rgba(140, 170, 255, 0.18); background: #060b16; touch-action: none; cursor: crosshair; }
+.custom-tools { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.custom-inline { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.custom-inline-label { font-size: 11.5px; color: #9fb3db; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch-mini { width: 24px; height: 24px; aspect-ratio: auto; border-radius: 8px; border-width: 1.5px; flex: none; }
+.swatch-mini.selected::after { font-size: 11px; }
+.custom-slider { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #b9c8e8; }
+.custom-slider span { width: 74px; flex: none; }
+.custom-slider input[type=range] { flex: 1; min-width: 0; accent-color: #3ef5c6; }
+.custom-slider b { width: 44px; flex: none; text-align: right; font-family: var(--mono); font-size: 11px; color: #eafff8; }
+.custom-slider input[type=range]:disabled { opacity: 0.4; }
+.custom-note { font-size: 11px; color: #ffd166; align-self: center; }
+.option-chip:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 700px) {
+  .custom-editor { grid-template-columns: 1fr; }
+  .custom-canvas { max-width: 240px; margin: 0 auto; }
 }

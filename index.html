@@ -51,6 +51,7 @@
       <span class="boost-sub" id="boost-sub">左键 / 空格</span>
     </button>
     <div id="kill-feed" class="kill-feed"></div>
+    <div id="joystick-zone" class="joystick-zone" aria-hidden="true"></div>
     <div id="joystick" class="joystick" aria-label="方向摇杆">
       <div class="joystick-base"></div>
       <div class="joystick-knob" id="joystick-knob"></div>
@@ -104,10 +105,11 @@
         <summary>玩法与操作说明</summary>
         <div class="help-body">
           <p><b>桌面</b>：移动鼠标决定方向，按住左键 / 空格 / Shift 加速，也可以用 WASD 或方向键转向。</p>
-          <p><b>手机 / 平板</b>：拖动左下角的方向摇杆转向；按住右下角「加速」按钮加速（消耗长度）。进入对局后可按提示一键进入横屏全屏；浏览器不支持自动横屏时请手动把手机横过来（并打开系统自动旋转）。</p>
+          <p><b>手机 / 平板</b>：在屏幕左下区域任意位置按住即可出现浮动摇杆（避开系统手势区），拖动转向、松手回中；按住右下角「加速」按钮加速（消耗长度）。进入对局后可按提示一键进入横屏全屏；浏览器不支持自动横屏时请手动把手机横过来（并打开系统自动旋转）。</p>
           <p><b>规则</b>：吃发光食物变长加分；头撞到别的蛇身体会死亡，头对头相撞质量大的一方胜（相同则同归于尽），撞到有限地图边界也会死亡；死亡 2.2 秒后自动重生（分数和击杀保留）。</p>
           <p><b>加速</b>：按住加速时速度 ×1.7，每秒消耗 6 点自身长度（初始 12、最低 6，低于 6 不能再加速，HUD 的「长度」会变黄下降、按钮显示“加速中/消耗长度”），并且每 0.4 秒在身后掉落一份小食物；松开即停。桌面可按住左键 / 空格 / Shift 或右下角「加速」按钮，触屏按住右下角按钮。</p>
           <p><b>服装工坊</b>：首页点「🎨 服装工坊」，可选主色、副色、花纹（纯色 / 条纹 / 波点 / 渐变 / 鳞光）和头饰（皇冠 / 墨镜 / 蝴蝶结 / 棒球帽 / 光环 / 触角 / 耳机），保存后在你创建或加入房间时全员可见。</p>
+          <p><b>自定义皮肤</b>：工坊里点「🛠 自定义皮肤」，用矩形 / 圆 / 三角 / 曲线工具画图案（每个图形可独立调横向 X、纵向 Y 缩放与旋转），也可以分别上传头部 SVG 和身体 SVG（压缩后每部分不超过 4096 字符，会自动去掉脚本与事件属性）。自定义内容会随服装同步给房间里的所有人。</p>
           <p><b>模式</b>：无限时长不会自动结束（房主可在菜单里结束本局）；限时模式到点自动结算。地图可选无限大或自定义边长的方形地图。</p>
           <p><b>房间</b>：真人玩家不设上限；目标人数只决定 AI 补位数量（人会补齐，人多了自动减少 AI）。对局进行中也能用房间码中途加入。</p>
           <p><b>联机</b>：优先 P2P 直连；约 12 秒内连不上会自动改用公共 MQTT 中继。房主请保持页面在前台（切后台会自动暂停对局）。</p>
@@ -207,7 +209,46 @@
       </div>
       <div class="shop-actions">
         <button id="btn-shop-random" class="btn" type="button">🎲 随机搭配</button>
+        <button id="btn-custom-toggle" class="btn" type="button">🛠 自定义皮肤</button>
         <button id="btn-shop-save" class="btn btn-primary btn-lg" type="button">保存并使用</button>
+      </div>
+      <div id="custom-panel" class="custom-panel hidden">
+        <div class="custom-panel-head">
+          <div class="custom-tabs">
+            <button id="btn-part-head" class="option-chip selected" type="button">头部</button>
+            <button id="btn-part-body" class="option-chip" type="button">身体</button>
+          </div>
+          <div class="custom-svg-row">
+            <label class="btn btn-sm custom-file-btn">上传头部 SVG<input id="file-svg-head" type="file" accept=".svg,image/svg+xml" /></label>
+            <label class="btn btn-sm custom-file-btn">上传身体 SVG<input id="file-svg-body" type="file" accept=".svg,image/svg+xml" /></label>
+            <button id="btn-custom-clear" class="btn btn-sm btn-ghost" type="button">清除当前部位</button>
+          </div>
+        </div>
+        <div class="custom-editor">
+          <canvas id="custom-canvas" class="custom-canvas" width="260" height="260" aria-label="自定义皮肤画布"></canvas>
+          <div class="custom-tools">
+            <div class="shop-label">几何图形（当前部位：<span id="custom-part-label">头部</span>）</div>
+            <div class="option-row custom-add-row">
+              <button class="option-chip" type="button" data-add="r">矩形</button>
+              <button class="option-chip" type="button" data-add="c">圆</button>
+              <button class="option-chip" type="button" data-add="t">三角</button>
+              <button class="option-chip" type="button" id="btn-tool-curve">曲线工具</button>
+            </div>
+            <div class="custom-inline">
+              <span class="custom-inline-label">颜色</span>
+              <div id="custom-colors" class="swatch-row"></div>
+            </div>
+            <label class="custom-slider"><span>横向缩放 X</span><input id="rng-sx" type="range" min="0.25" max="3" step="0.05" value="1" /><b id="val-sx">1.00</b></label>
+            <label class="custom-slider"><span>纵向缩放 Y</span><input id="rng-sy" type="range" min="0.25" max="3" step="0.05" value="1" /><b id="val-sy">1.00</b></label>
+            <label class="custom-slider"><span>旋转</span><input id="rng-rot" type="range" min="-180" max="180" step="1" value="0" /><b id="val-rot">0°</b></label>
+            <div class="option-row">
+              <button id="btn-custom-del" class="option-chip" type="button">删除所选</button>
+              <span id="custom-svg-note" class="custom-note"></span>
+            </div>
+            <p class="field-help">在画布上拖动所选图形可移动；点「曲线工具」后按住拖动即可画曲线；缩放 X / Y 独立控制，旋转按当前图形自身中心计算。SVG 分头部与身体上传，压缩后各不超过 4096 字符（超出会被拒绝）。</p>
+            <p class="field-help">自定义头部：替换默认眼睛与头饰，随蛇头朝向旋转；自定义身体：圆形画布上的图案沿蛇身重复平铺；AI 不使用自定义皮肤。未用 SVG 的部位直接用几何图形/曲线。</p>
+          </div>
+        </div>
       </div>
       <div class="home-note">当前已保存：<span id="shop-current"></span></div>
     </div>
