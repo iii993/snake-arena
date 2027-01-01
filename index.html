@@ -27,6 +27,7 @@
         <div id="hud-subtimer">无限模式</div>
       </div>
       <div class="hud-right">
+        <button id="btn-landscape" class="icon-btn landscape-btn" aria-label="横屏全屏" title="横屏全屏">横</button>
         <button id="btn-hud-menu" class="icon-btn" aria-label="菜单" title="菜单">☰</button>
       </div>
     </div>
@@ -46,10 +47,25 @@
       <div class="hud-hint" id="hud-hint"></div>
     </div>
     <button id="btn-boost" class="boost-btn" aria-label="按住加速">
-      <span class="boost-main">加速</span>
+      <span class="boost-main" id="boost-main">加速</span>
       <span class="boost-sub" id="boost-sub">左键 / 空格</span>
     </button>
     <div id="kill-feed" class="kill-feed"></div>
+    <div id="joystick" class="joystick" aria-label="方向摇杆">
+      <div class="joystick-base"></div>
+      <div class="joystick-knob" id="joystick-knob"></div>
+    </div>
+    <div id="landscape-gate" class="landscape-gate hidden">
+      <div class="landscape-card">
+        <div class="rotate-phone" aria-hidden="true">📱</div>
+        <div class="lg-title">横屏模式</div>
+        <div class="lg-text">横屏视野更宽、操作更顺手。请把手机横过来，或点下方按钮自动切换横屏全屏。</div>
+        <div class="lg-actions">
+          <button id="btn-gate-landscape" class="btn btn-primary btn-lg" type="button">进入横屏全屏</button>
+          <button id="btn-gate-skip" class="btn btn-ghost btn-sm" type="button">先竖屏玩</button>
+        </div>
+      </div>
+    </div>
     <div id="death-overlay" class="death-overlay hidden">
       <div class="death-card">
         <div class="death-skull">☠</div>
@@ -88,9 +104,9 @@
         <summary>玩法与操作说明</summary>
         <div class="help-body">
           <p><b>桌面</b>：移动鼠标决定方向，按住左键 / 空格 / Shift 加速，也可以用 WASD 或方向键转向。</p>
-          <p><b>手机 / 平板</b>：按住屏幕任意位置，蛇朝触点方向转向；按住右下角「加速」按钮加速。</p>
+          <p><b>手机 / 平板</b>：拖动左下角的方向摇杆转向；按住右下角「加速」按钮加速（消耗长度）。进入对局后可按提示一键进入横屏全屏；浏览器不支持自动横屏时请手动把手机横过来（并打开系统自动旋转）。</p>
           <p><b>规则</b>：吃发光食物变长加分；头撞到别的蛇身体会死亡，头对头相撞质量大的一方胜（相同则同归于尽），撞到有限地图边界也会死亡；死亡 2.2 秒后自动重生（分数和击杀保留）。</p>
-          <p><b>加速</b>：按住加速时速度 ×1.7，每秒消耗 6 质量（初始 12、最低 6，低于 6 不能再加速），并且每 0.4 秒在身后掉落一份小食物；松开即停。桌面可按住左键 / 空格 / Shift 或右下角「加速」按钮，触屏按住右下角按钮。</p>
+          <p><b>加速</b>：按住加速时速度 ×1.7，每秒消耗 6 点自身长度（初始 12、最低 6，低于 6 不能再加速，HUD 的「长度」会变黄下降、按钮显示“加速中/消耗长度”），并且每 0.4 秒在身后掉落一份小食物；松开即停。桌面可按住左键 / 空格 / Shift 或右下角「加速」按钮，触屏按住右下角按钮。</p>
           <p><b>服装工坊</b>：首页点「🎨 服装工坊」，可选主色、副色、花纹（纯色 / 条纹 / 波点 / 渐变 / 鳞光）和头饰（皇冠 / 墨镜 / 蝴蝶结 / 棒球帽 / 光环 / 触角 / 耳机），保存后在你创建或加入房间时全员可见。</p>
           <p><b>模式</b>：无限时长不会自动结束（房主可在菜单里结束本局）；限时模式到点自动结算。地图可选无限大或自定义边长的方形地图。</p>
           <p><b>房间</b>：真人玩家不设上限；目标人数只决定 AI 补位数量（人会补齐，人多了自动减少 AI）。对局进行中也能用房间码中途加入。</p>
